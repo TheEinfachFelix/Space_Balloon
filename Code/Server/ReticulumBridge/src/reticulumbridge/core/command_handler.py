@@ -54,7 +54,7 @@ class CommandHandler:
         except TimeoutError:
             logger.error(
                 f"Timeout ({self.timeout_s}s) reached "
-                'while waiting for command: {command.id}',
+                f'while waiting for command: {command.id}',
             )
             raise TimeoutError(f"Command {command.id} timed out.")
         except Exception as e:

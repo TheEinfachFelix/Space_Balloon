@@ -1,0 +1,8 @@
+from __future__ import annotations
+
+import reticulumbridge.api.data  # noqa
+import reticulumbridge.api.health  # noqa
+from reticulumbridge.api.routes import baseRouter
+from reticulumbridge.api.routes import nodeRouter
+
+__all__ = ['baseRouter', 'nodeRouter']

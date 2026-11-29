@@ -25,7 +25,7 @@ def test_http_responses_are_logged_with_status_codes():
     )
     try:
         client = TestClient(app)
-        assert client.get('/api/health').status_code == 200
+        assert client.get('/api/v1/health').status_code == 200
         assert client.post(
             '/validation', json={'count': 'not-an-integer'},
         ).status_code == 422
@@ -33,7 +33,7 @@ def test_http_responses_are_logged_with_status_codes():
         logger.remove(sink_id)
 
     assert any(
-        'HTTP GET /api/health -> 200' in
+        'HTTP GET /api/v1/health -> 200' in
         message for message in messages
     )
     assert any(
