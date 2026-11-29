@@ -11,6 +11,9 @@ reticulum_bridge:
     command_id_measurement: "command_id_sequence"
   logging_level: "DEBUG"
   use_dummy_bridge: true
+  BalloonNodeNames:
+    - "BalloonNode1"
+    - "BalloonNode2"
   api:
     host: localhost
     port: 8000

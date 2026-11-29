@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import reticulumbridge.api.command  # noqa
 import reticulumbridge.api.data  # noqa
 import reticulumbridge.api.health  # noqa
 from reticulumbridge.api.routes import baseRouter
