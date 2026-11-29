@@ -19,12 +19,12 @@ async def data_dump(node_name: NodeName) -> None:
 @nodeRouter.post('/data/telemetry/interval', tags=['data'])
 async def data_telemetry_interval(
     node_name: NodeName,
-    interval_s: int,
+    interval_seconds: int,
 ) -> None:
     await send_command(
         node_name=node_name,
         command=CommandType.set_telemetry_interval,
-        parameters={'interval_s': interval_s},
+        parameters={'interval_s': interval_seconds},
     )
 
 

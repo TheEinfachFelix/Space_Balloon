@@ -24,7 +24,7 @@ async def reset_neighbour(node_name: NodeName) -> None:
     )
 
 
-@nodeRouter.post(
+@nodeRouter.get(
     '/command/debug-log',
     tags=['command'],
     response_model=DebugLogDTO,
