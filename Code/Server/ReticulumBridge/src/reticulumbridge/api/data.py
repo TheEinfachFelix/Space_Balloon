@@ -4,6 +4,8 @@ from reticulumbridge.api.api_utils import NodeName
 from reticulumbridge.api.api_utils import send_command
 from reticulumbridge.api.routes import nodeRouter
 from reticulumbridge.models import CommandType
+from reticulumbridge.models.dtos import TelemetryDTO
+from reticulumbridge.models.dtos import to_dto
 
 
 @nodeRouter.post('/data/dump', tags=['data'])
@@ -26,9 +28,14 @@ async def data_telemetry_interval(
     )
 
 
-@nodeRouter.get('/data/telemetry', tags=['data'])
-async def data_telemetry(node_name: NodeName) -> dict:
-    return await send_command(
+@nodeRouter.get(
+    '/data/telemetry',
+    tags=['data'],
+    response_model=TelemetryDTO,
+)
+async def data_telemetry(node_name: NodeName) -> TelemetryDTO:
+    result = await send_command(
         node_name=node_name,
         command=CommandType.dump_data,
     )
+    return to_dto(result, TelemetryDTO)
