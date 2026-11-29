@@ -4,7 +4,8 @@ from time import perf_counter
 
 from fastapi import FastAPI
 from loguru import logger
-from reticulumbridge.api.health import router as health_router
+from reticulumbridge.api import baseRouter
+from reticulumbridge.api import nodeRouter
 from reticulumbridge.dependencies import get_settings
 from reticulumbridge.utils.logging import setup_logging
 from starlette.middleware.base import RequestResponseEndpoint
@@ -24,7 +25,8 @@ def create_app() -> FastAPI:
     )
 
     # API-Router registrieren
-    app.include_router(health_router, prefix='/api', tags=['Monitoring'])
+    app.include_router(baseRouter)
+    app.include_router(nodeRouter)
 
     @app.middleware('http')
     async def log_http_request(

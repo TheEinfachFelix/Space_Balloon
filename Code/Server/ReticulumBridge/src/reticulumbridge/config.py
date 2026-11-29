@@ -46,6 +46,7 @@ class ReticulumBridgeConfig(StrictModel):
     api: APIConfig
     reticulum: ReticulumConfig
     use_dummy_bridge: bool = False
+    BalloonNodeNames: list[str]
 
 
 class Settings(BaseSettings):

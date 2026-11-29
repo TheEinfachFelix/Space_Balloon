@@ -46,6 +46,7 @@ def mock_settings():
                 config_path='test-config.yaml',
             ),
             use_dummy_bridge=False,
+            BalloonNodeNames=['node1', 'node2', 'node3'],
         )
 
         mock_get.return_value = settings

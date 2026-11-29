@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
@@ -28,10 +27,6 @@ async def test_send_msg_returns_successful_response_to_command_handler(
     )
     mock_influx_connector.generate_id.return_value = command.id
     router = ReticulumRouter()
-    router.register(
-        'send',
-        lambda data: asyncio.create_task(bridge.sendMsg(data)),
-    )
     handler = CommandHandler()
     assert (
         handler.timeout_s
@@ -39,6 +34,7 @@ async def test_send_msg_returns_successful_response_to_command_handler(
     )
     router.register_route(handler)
     bridge = DummyReticulumBridge()
+    router.register_route(bridge)
 
     with (
         patch(
