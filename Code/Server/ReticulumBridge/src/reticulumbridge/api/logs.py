@@ -8,6 +8,6 @@ from .api_utils import NodeName
 
 
 @baseRouter.get('/command-logs', tags=['logs'])
-def get_command_logs(node_name: NodeName | None) -> list[CommandLogDTO]:
+def get_command_logs(node_name: NodeName | None = None) -> list[CommandLogDTO]:
     influx = get_influx_connector()
     return influx.get_command_exchanges(start='-54d', node_name=node_name)

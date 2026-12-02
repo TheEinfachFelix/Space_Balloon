@@ -11,7 +11,7 @@ from reticulumbridge.config import ReticulumBridgeConfig
 from reticulumbridge.config import ReticulumConfig
 from reticulumbridge.config import Settings
 from reticulumbridge.core.reticulum_router import ReticulumRouter
-from reticulumbridge.services.influx import InfluxConnector
+from reticulumbridge.services.influx.influx import InfluxConnector
 
 
 @pytest.fixture
@@ -86,7 +86,7 @@ def mock_influx_connector():
 @pytest.fixture
 def mock_influx_client():
     """Mockt den InfluxDBClient und dessen Write-API."""
-    with patch('reticulumbridge.services.influx.InfluxDBClient') as mock_cls:
+    with patch('reticulumbridge.services.influx.influx.InfluxDBClient') as mock_cls:
         mock_client = MagicMock()
         mock_write_api = MagicMock()
         mock_client.write_api.return_value = mock_write_api

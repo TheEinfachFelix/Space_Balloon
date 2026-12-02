@@ -1,5 +1,5 @@
 from __future__ import annotations
 
-from .influx import InfluxConnector
+from reticulumbridge.services.influx.influx import InfluxConnector
 
 __all__ = ['InfluxConnector']

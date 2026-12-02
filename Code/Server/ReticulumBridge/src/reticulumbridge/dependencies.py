@@ -7,7 +7,7 @@ from reticulumbridge.core import CommandHandler
 from reticulumbridge.core import ReticulumBridge
 from reticulumbridge.core import ReticulumRouter
 from reticulumbridge.core.dummy_reticulum_bridge import DummyReticulumBridge
-from reticulumbridge.services.influx import InfluxConnector
+from reticulumbridge.services.influx.influx import InfluxConnector
 
 
 @cache
