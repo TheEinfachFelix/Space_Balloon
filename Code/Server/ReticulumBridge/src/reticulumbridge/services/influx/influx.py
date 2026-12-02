@@ -14,6 +14,7 @@ from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 from reticulumbridge.models import TelemetryData
 from reticulumbridge.models.dtos import CommandLogDTO
+from reticulumbridge.services.influx.parsers import format_flux_bound
 from reticulumbridge.services.influx.parsers import join_command_exchanges
 from reticulumbridge.services.influx.query_builder import build_command_events_query
 from reticulumbridge.services.influx.query_builder import build_last_command_id_query
@@ -167,6 +168,8 @@ class InfluxConnector:
         stop: str = 'now()',
         node_name: str | None = None,
     ) -> list[CommandLogDTO]:
+        start = format_flux_bound(start)
+        stop = format_flux_bound(stop)
         query_api = self.client.query_api()
         command_tables = query_api.query(
             query=build_command_events_query(

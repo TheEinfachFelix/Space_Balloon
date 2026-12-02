@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from datetime import datetime
 from typing import Any
 
@@ -139,3 +140,19 @@ def join_command_exchanges(
             item.command_id,
         ),
     )
+
+
+_DURATION_RE = re.compile(r'^-?\d+(ns|us|µs|ms|s|m|h|d|w)$')
+
+
+def format_flux_bound(bound: str) -> str:
+    value = bound.strip()
+    if value in {'now()', '0'}:
+        return value
+    if _DURATION_RE.match(value):
+        return value
+    try:
+        parsed_dt = datetime.fromisoformat(value)
+        return json.dumps(parsed_dt.isoformat())
+    except ValueError as exc:
+        raise ValueError(f"Ungültiger InfluxDB-Zeitbereichswert: {bound!r}") from exc
