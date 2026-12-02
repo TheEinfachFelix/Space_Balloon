@@ -10,8 +10,10 @@ from influxdb_client.client.write_api import SYNCHRONOUS
 from loguru import logger
 from reticulumbridge.core.reticulum_router import reticulum_response_route
 from reticulumbridge.models import CommandData
+from reticulumbridge.models import CommandType
 from reticulumbridge.models import ResponseData
 from reticulumbridge.models import TelemetryData
+from reticulumbridge.models.dtos import CommandLogDTO
 
 
 class InfluxConnector:
@@ -183,6 +185,129 @@ class InfluxConnector:
                 'command_id': str(send_data.id),
                 'event_type': 'command',
             },
+        )
+
+    def get_command_exchanges(
+        self,
+        start: str = '-24h',
+        stop: str = 'now()',
+        node_name: str | None = None,
+    ) -> list[CommandLogDTO]:
+        node_filter = (
+            f'\n  |> filter(fn: (r) => r["node_name"] == {
+                json.dumps(node_name)
+            })'
+            if node_name is not None
+            else ''
+        )
+        query = (
+            f'from(bucket: {json.dumps(self.bucket)})'
+            f'\n  |> range(start: {start}, stop: {stop})'
+            f'\n  |> filter(fn: (r) => r["_measurement"] == '
+            f'{json.dumps(self.command_measurement)})'
+            f'{node_filter}'
+            '\n  |> filter(fn: (r) => exists r["command_id"] and '
+            'exists r["event_type"])'
+            '\n  |> pivot('
+            'rowKey: ["_time", "node_name", "command_id", "event_type"], '
+            'columnKey: ["_field"], '
+            'valueColumn: "_value"'
+            ')'
+        )
+        tables = self.client.query_api().query(
+            query=query,
+            org=self.org,
+        )
+
+        exchanges: dict[tuple[str, int], CommandLogDTO] = {}
+
+        for table in tables:
+            for record in table.records:
+                values = record.values
+                raw_cmd_id = values.get('command_id')
+                if raw_cmd_id is None:
+                    continue
+
+                try:
+                    command_id = int(raw_cmd_id)
+                except (TypeError, ValueError):
+                    logger.warning(
+                        f"Ungültige command_id in InfluxDB: {raw_cmd_id}",
+                    )
+                    continue
+
+                rec_node_name = str(values.get('node_name') or '')
+                event_type = values.get('event_type')
+                rec_time = record.get_time()
+                timestamp = (
+                    rec_time.isoformat()
+                    if isinstance(rec_time, datetime)
+                    else str(rec_time or '')
+                )
+
+                key = (rec_node_name, command_id)
+                exchange = exchanges.setdefault(
+                    key,
+                    CommandLogDTO(
+                        command_id=command_id,
+                        node_name=rec_node_name,
+                    ),
+                )
+
+                if event_type == 'command':
+                    raw_params = values.get('parameters')
+                    parsed_params: dict[str, str | int | float | bool] = {}
+                    if isinstance(raw_params, dict):
+                        parsed_params = raw_params
+                    elif isinstance(raw_params, str) and raw_params:
+                        try:
+                            loaded = json.loads(raw_params)
+                            if isinstance(loaded, dict):
+                                parsed_params = loaded
+                        except json.JSONDecodeError:
+                            parsed_params = {'raw': raw_params}
+
+                    exchange.command = CommandData(
+                        timestamp=timestamp,
+                        id=command_id,
+                        node_name=rec_node_name,
+                        command=values.get('command') or CommandType.ping,
+                        parameters=parsed_params,
+                    )
+
+                elif event_type == 'response':
+                    raw_result = values.get('result')
+                    parsed_result: dict[str, str | int | float | bool] = {}
+                    if isinstance(raw_result, dict):
+                        parsed_result = raw_result
+                    elif isinstance(raw_result, str) and raw_result:
+                        try:
+                            loaded = json.loads(raw_result)
+                            if isinstance(loaded, dict):
+                                parsed_result = loaded
+                        except json.JSONDecodeError:
+                            parsed_result = {'raw': raw_result}
+
+                    exchange.response = ResponseData(
+                        timestamp=timestamp,
+                        id=command_id,
+                        node_name=rec_node_name,
+                        success=bool(values.get('success', True)),
+                        message=str(values.get('message') or ''),
+                        result=parsed_result,
+                    )
+
+        return sorted(
+            exchanges.values(),
+            key=lambda item: (
+                item.command.timestamp
+                if item.command is not None
+                else (
+                    item.response.timestamp if
+                    item.response is not None else ''
+                ),
+                item.command_id,
+            ),
         )
 
     @staticmethod
