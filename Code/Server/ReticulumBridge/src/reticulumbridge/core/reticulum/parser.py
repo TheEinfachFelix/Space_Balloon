@@ -1,37 +1,25 @@
 from __future__ import annotations
 
+from typing import TypeVar
+
 from pydantic import BaseModel
-from pydantic import TypeAdapter
-from reticulumbridge.models import CommandData
-from reticulumbridge.models import CommandMessage
-from reticulumbridge.models import MessagePayload
-from reticulumbridge.models import ResponseData
-from reticulumbridge.models import ResponseMessage
-from reticulumbridge.models import ReticulumMessage
-from reticulumbridge.models import TelemetryData
-from reticulumbridge.models import TelemetryMessage
-
-_MESSAGE_TYPES: dict[type[BaseModel], type[BaseModel]] = {
-    CommandData: CommandMessage,
-    ResponseData: ResponseMessage,
-    TelemetryData: TelemetryMessage,
-}
-_MESSAGE_ADAPTER = TypeAdapter(ReticulumMessage)
+T = TypeVar('T', bound=BaseModel)
 
 
-def compress(data: MessagePayload) -> str:
-    message_model = _MESSAGE_TYPES.get(type(data))
-    if message_model is None:
-        raise TypeError(f'Unsupported message model: {type(data).__name__}')
-
-    return message_model(data=data).model_dump_json()
-
-
-def decompress(data: str) -> MessagePayload:
-    return typeify(data)
+def compress(data: BaseModel, T: type[T]) -> bytes:
+    """Komprimiert ein Pydantic-Modell in ein Byte-Array."""
+    if not isinstance(data, T):
+        raise TypeError(f"Data must be of type {T.__name__}, got {type(data).__name__}")
+    data_str = data.model_dump_json()
+    return data_str.encode('utf-8')
 
 
-def typeify(data: str) -> MessagePayload:
+def decompress(data: bytes, T: type[T]) -> T:
+    data_str = data.decode('utf-8')
+    return typeify(data_str, T)
+
+
+def typeify(data: str, T: type[T]) -> T:
     """Parse a JSON message envelope into its corresponding Pydantic model."""
-    message = _MESSAGE_ADAPTER.validate_json(data)
-    return message.data
+    message = T.model_validate_json(data)
+    return message

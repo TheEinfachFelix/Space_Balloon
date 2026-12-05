@@ -31,6 +31,8 @@ class APIConfig(StrictModel):
 class ReticulumConfig(StrictModel):
     timeout_s: float
     config_path: str
+    identity_path: str
+    app_name: str = 'ReticulumBridge'
 
 
 class InfluxDBConfig(StrictModel):

@@ -10,7 +10,7 @@ reticulum_bridge:
     command_measurement: "command"
     command_id_measurement: "command_id_sequence"
   logging_level: "DEBUG"
-  use_dummy_bridge: true
+  use_dummy_bridge: false
   BalloonNodeNames:
     - "BalloonNode1"
     - "BalloonNode2"
@@ -20,6 +20,7 @@ reticulum_bridge:
   reticulum:
     config_path: ./reticulum_config
     timeout_s: 5.0
+    identity_path: ./reticulum_config/
 
 server_1:
   host: "192.168.178.10"
