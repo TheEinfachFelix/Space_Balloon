@@ -57,6 +57,10 @@ FluxStopParam = Annotated[
 
 
 @baseRouter.get('/command-logs', tags=['logs'])
-def get_command_logs(node_name: NodeName | None = None) -> list[CommandLogDTO]:
+def get_command_logs(
+    node_name: NodeName | None = None,
+    start: FluxStartParam = '-1d',
+    stop: FluxStopParam = 'now()',
+) -> list[CommandLogDTO]:
     influx = get_influx_connector()
-    return influx.get_command_exchanges(start='-54d', node_name=node_name)
+    return influx.get_command_exchanges(start=start, stop=stop, node_name=node_name)
