@@ -7,7 +7,7 @@ from datetime import datetime
 from datetime import timezone
 
 from loguru import logger
-from reticulumbridge.dependencies import get_reticulum_router
+from reticulumbridge.dependencies import get_msg_router
 from reticulumbridge.models import ResponseData
 from reticulumbridge.models import TelemetryData
 
@@ -79,7 +79,7 @@ async def _simulate_telemetry_random_walk(
             )
 
             # Router-Aufruf
-            router = get_reticulum_router()
+            router = get_msg_router()
             router.route_message('telemetry', data=data)
 
             response = ResponseData(

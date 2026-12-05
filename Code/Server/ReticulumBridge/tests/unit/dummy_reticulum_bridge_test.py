@@ -5,10 +5,10 @@ from unittest.mock import patch
 
 import pytest
 from reticulumbridge.core.command_handler import CommandHandler
-from reticulumbridge.core.dummy_reticulum_bridge import DummyReticulumBridge
-from reticulumbridge.core.reticulum_router import ReticulumRouter
+from reticulumbridge.core.message_router import MsgRouter
+from reticulumbridge.core.reticulum.dummy_bridge import DummyReticulumBridge
+from reticulumbridge.dependencies import get_msg_router
 from reticulumbridge.dependencies import get_reticulum_bridge
-from reticulumbridge.dependencies import get_reticulum_router
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 
@@ -26,19 +26,19 @@ async def test_send_msg_returns_successful_response_to_command_handler(
         parameters={'mode': 'safe'},
     )
     mock_influx_connector.generate_id.return_value = command.id
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = CommandHandler()
     assert (
         handler.timeout_s
         == mock_settings.reticulum_bridge.reticulum.timeout_s
     )
-    router.register_route(handler)
+    router.register_destination(handler)
     bridge = DummyReticulumBridge()
-    router.register_route(bridge)
+    router.register_destination(bridge)
 
     with (
         patch(
-            'reticulumbridge.dependencies.get_reticulum_router',
+            'reticulumbridge.dependencies.get_msg_router',
             return_value=router,
         ),
         patch(
@@ -67,7 +67,7 @@ def test_bridge_dependency_uses_configured_implementation(
 ):
     mock_settings.reticulum_bridge.use_dummy_bridge = use_dummy_bridge
     get_reticulum_bridge.cache_clear()
-    get_reticulum_router.cache_clear()
+    get_msg_router.cache_clear()
 
     try:
         with patch(
@@ -84,4 +84,4 @@ def test_bridge_dependency_uses_configured_implementation(
             assert bridge is real_bridge.return_value
     finally:
         get_reticulum_bridge.cache_clear()
-        get_reticulum_router.cache_clear()
+        get_msg_router.cache_clear()

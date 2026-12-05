@@ -1,32 +1,32 @@
 from __future__ import annotations
 
 import pytest
-from reticulumbridge.core.reticulum_router import reticulum_response_route
-from reticulumbridge.core.reticulum_router import ReticulumRouter
+from reticulumbridge.core.message_router import msg_destination
+from reticulumbridge.core.message_router import MsgRouter
 
 
 class TestHandler:
     def __init__(self):
         self.received = []
 
-    @reticulum_response_route('response')
+    @msg_destination('response')
     def handle_response(self, data):
         self.received.append(data)
 
 
 def test_register_route_registers_decorated_handler():
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
 
-    router.register_route(handler)
+    router.register_destination(handler)
 
-    assert len(router._observers['response']) == 1
+    assert len(router._dest_list['response']) == 1
 
 
 def test_route_message_calls_registered_handler():
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
 
     router.route_message('response', {'status': 'ok'})
 
@@ -34,9 +34,9 @@ def test_route_message_calls_registered_handler():
 
 
 def test_route_message_forwards_correct_data():
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
     payload = {'status': 'ok', 'sequence': 42}
 
     router.route_message('response', payload)
@@ -46,12 +46,12 @@ def test_route_message_forwards_correct_data():
 
 
 def test_route_message_calls_multiple_handlers():
-    router = ReticulumRouter()
+    router = MsgRouter()
     first = TestHandler()
     second = TestHandler()
 
-    router.register_route(first)
-    router.register_route(second)
+    router.register_destination(first)
+    router.register_destination(second)
 
     payload = {'status': 'ok'}
     router.route_message('response', payload)
@@ -62,16 +62,16 @@ def test_route_message_calls_multiple_handlers():
 
 def test_unknown_event_does_not_raise():
     """Unbekannte Events dürfen keinen Fehler auslösen."""
-    router = ReticulumRouter()
+    router = MsgRouter()
 
     router.route_message('unknown', {'value': 1})
 
 
 def test_unknown_event_does_not_call_other_handlers():
     """Ein Handler darf nur auf sein registriertes Event reagieren."""
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
 
     router.route_message('unknown', {'value': 1})
 
@@ -91,9 +91,9 @@ def test_unknown_event_does_not_call_other_handlers():
 )
 def test_route_message_forwards_empty_or_falsy_payloads(payload):
     """Auch None und andere falsy Werte müssen weitergereicht werden."""
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
 
     router.route_message('response', payload)
 
@@ -102,9 +102,9 @@ def test_route_message_forwards_empty_or_falsy_payloads(payload):
 
 
 def test_handler_receives_multiple_messages_in_order():
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
 
     messages = [{'id': 1}, {'id': 2}, {'id': 3}]
 
@@ -122,17 +122,17 @@ def test_events_are_isolated():
             self.responses = []
             self.errors = []
 
-        @reticulum_response_route('response')
+        @msg_destination('response')
         def handle_response(self, data):
             self.responses.append(data)
 
-        @reticulum_response_route('error')
+        @msg_destination('error')
         def handle_error(self, data):
             self.errors.append(data)
 
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = MultiEventHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
 
     router.route_message('response', 'success')
 
@@ -150,15 +150,15 @@ def test_only_decorated_methods_are_registered():
         def ordinary_method(self, data):
             self.called = True
 
-        @reticulum_response_route('response')
+        @msg_destination('response')
         def handle_response(self, data):
             self.called = True
 
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = MixedHandler()
-    router.register_route(handler)
+    router.register_destination(handler)
 
-    assert len(router._observers['response']) == 1
+    assert len(router._dest_list['response']) == 1
 
     router.route_message('response', {})
 
@@ -167,11 +167,11 @@ def test_only_decorated_methods_are_registered():
 
 def test_same_handler_registered_twice_is_not_duplicated():
     """Eine wiederholte Registrierung soll keine doppelten Aufrufe erzeugen."""
-    router = ReticulumRouter()
+    router = MsgRouter()
     handler = TestHandler()
 
-    router.register_route(handler)
-    router.register_route(handler)
+    router.register_destination(handler)
+    router.register_destination(handler)
 
     router.route_message('response', {'id': 1})
 
@@ -186,14 +186,14 @@ def test_multiple_handlers_are_called_in_registration_order():
         def __init__(self, name):
             self.name = name
 
-        @reticulum_response_route('response')
+        @msg_destination('response')
         def handle(self, data):
             calls.append(self.name)
 
-    router = ReticulumRouter()
-    router.register_route(OrderedHandler('first'))
-    router.register_route(OrderedHandler('second'))
-    router.register_route(OrderedHandler('third'))
+    router = MsgRouter()
+    router.register_destination(OrderedHandler('first'))
+    router.register_destination(OrderedHandler('second'))
+    router.register_destination(OrderedHandler('third'))
 
     router.route_message('response', {})
 
@@ -202,11 +202,11 @@ def test_multiple_handlers_are_called_in_registration_order():
 
 def test_handler_can_be_registered_on_multiple_router_instances():
     """Die Registrierung auf einem Router beeinflusst keinen anderen."""
-    first_router = ReticulumRouter()
-    second_router = ReticulumRouter()
+    first_router = MsgRouter()
+    second_router = MsgRouter()
     handler = TestHandler()
 
-    first_router.register_route(handler)
+    first_router.register_destination(handler)
 
     first_router.route_message('response', 'first')
     second_router.route_message('response', 'second')
@@ -218,12 +218,12 @@ def test_handler_exception_is_propagated():
     """Fehler im Handler werden nicht stillschweigend verschluckt."""
 
     class FailingHandler:
-        @reticulum_response_route('response')
+        @msg_destination('response')
         def handle(self, data):
             raise ValueError('Handler failed')
 
-    router = ReticulumRouter()
-    router.register_route(FailingHandler())
+    router = MsgRouter()
+    router.register_destination(FailingHandler())
 
     with pytest.raises(ValueError, match='Handler failed'):
         router.route_message('response', {})

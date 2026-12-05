@@ -10,7 +10,7 @@ from reticulumbridge.config import InfluxDBSharedConfig
 from reticulumbridge.config import ReticulumBridgeConfig
 from reticulumbridge.config import ReticulumConfig
 from reticulumbridge.config import Settings
-from reticulumbridge.core.reticulum_router import ReticulumRouter
+from reticulumbridge.core.message_router import MsgRouter
 from reticulumbridge.services.influx.influx import InfluxConnector
 
 
@@ -59,10 +59,10 @@ def mock_reticulum_bridge():
     with (
         patch('reticulumbridge.dependencies.get_reticulum_bridge')
         as mock_get,
-        patch('reticulumbridge.dependencies.get_reticulum_router')
+        patch('reticulumbridge.dependencies.get_msg_router')
         as mock_get_router,
     ):
-        router = ReticulumRouter()
+        router = MsgRouter()
         mock_get_router.return_value = router
 
         bridge = MagicMock()

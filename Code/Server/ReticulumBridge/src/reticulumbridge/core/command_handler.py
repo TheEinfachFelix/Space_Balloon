@@ -5,7 +5,7 @@ from datetime import datetime
 from datetime import timezone
 
 from loguru import logger
-from reticulumbridge.core.reticulum_router import reticulum_response_route
+from reticulumbridge.core.message_router import msg_destination
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 
@@ -42,8 +42,8 @@ class CommandHandler:
 
         try:
             # Senden an Reticulum
-            from reticulumbridge.dependencies import get_reticulum_router
-            get_reticulum_router().route_message('send', command)
+            from reticulumbridge.dependencies import get_msg_router
+            get_msg_router().route_message('send', command)
 
             # Warten auf Antwort mit konfigurierbarem Timeout
             response = await asyncio.wait_for(future, timeout=self.timeout_s)
@@ -64,7 +64,7 @@ class CommandHandler:
             # Cleanup der Registrierung
             self._pending_commands.pop(command.id, None)
 
-    @reticulum_response_route('response')
+    @msg_destination('response')
     def _handle_response(self, response: ResponseData) -> None:
         logger.info(
             f"Handling incoming response for command ID: {response.id}",

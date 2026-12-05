@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from .command_handler import CommandHandler
-from .reticulum_bridge import ReticulumBridge
-from .reticulum_parser import compress
-from .reticulum_parser import decompress
-from .reticulum_router import ReticulumRouter
+from .message_router import MsgRouter
+from .reticulum.bridge import ReticulumBridge
+from .reticulum.parser import compress
+from .reticulum.parser import decompress
 
 __all__ = [
-    'ReticulumBridge', 'ReticulumRouter',
+    'ReticulumBridge', 'MsgRouter',
     'CommandHandler', 'compress', 'decompress',
 ]

@@ -9,7 +9,7 @@ from typing import Any
 from influxdb_client.client.influxdb_client import InfluxDBClient
 from influxdb_client.client.write_api import SYNCHRONOUS
 from loguru import logger
-from reticulumbridge.core.reticulum_router import reticulum_response_route
+from reticulumbridge.core.message_router import msg_destination
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 from reticulumbridge.models import TelemetryData
@@ -118,7 +118,7 @@ class InfluxConnector:
             logger.error(f"Fehler beim Schreiben in InfluxDB: {e}")
             raise
 
-    @reticulum_response_route('telemetry')
+    @msg_destination('telemetry')
     def write_telemetry(self, telemetry_data: TelemetryData) -> None:
         fields = telemetry_data.model_dump(exclude={'node_name', 'timestamp'})
         self._write_to_db(
@@ -128,7 +128,7 @@ class InfluxConnector:
             measurement=self.telemetry_measurement,
         )
 
-    @reticulum_response_route('response')
+    @msg_destination('response')
     def write_response(self, response_data: ResponseData) -> None:
         fields = response_data.model_dump(
             exclude={'node_name', 'timestamp', 'result', 'id'},
@@ -145,7 +145,7 @@ class InfluxConnector:
             },
         )
 
-    @reticulum_response_route('send')
+    @msg_destination('send')
     def write_send(self, send_data: CommandData) -> None:
         fields = send_data.model_dump(
             exclude={'node_name', 'timestamp', 'parameters', 'id'},

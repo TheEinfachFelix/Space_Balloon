@@ -4,9 +4,9 @@ import json
 
 import pytest
 from pydantic import ValidationError
-from reticulumbridge.core.reticulum_parser import compress
-from reticulumbridge.core.reticulum_parser import decompress
-from reticulumbridge.core.reticulum_parser import typeify
+from reticulumbridge.core.reticulum.parser import compress
+from reticulumbridge.core.reticulum.parser import decompress
+from reticulumbridge.core.reticulum.parser import typeify
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 from reticulumbridge.models import TelemetryData

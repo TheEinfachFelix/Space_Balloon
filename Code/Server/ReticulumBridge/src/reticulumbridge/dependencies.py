@@ -4,9 +4,9 @@ from functools import cache
 
 from reticulumbridge.config import Settings
 from reticulumbridge.core import CommandHandler
+from reticulumbridge.core import MsgRouter
 from reticulumbridge.core import ReticulumBridge
-from reticulumbridge.core import ReticulumRouter
-from reticulumbridge.core.dummy_reticulum_bridge import DummyReticulumBridge
+from reticulumbridge.core.reticulum.dummy_bridge import DummyReticulumBridge
 from reticulumbridge.services.influx.influx import InfluxConnector
 
 
@@ -16,14 +16,14 @@ def get_settings() -> Settings:
 
 
 @cache
-def get_reticulum_router() -> ReticulumRouter:
-    return ReticulumRouter()
+def get_msg_router() -> MsgRouter:
+    return MsgRouter()
 
 
 @cache
 def get_command_handler() -> CommandHandler:
     handler = CommandHandler()
-    get_reticulum_router().register_route(handler)
+    get_msg_router().register_destination(handler)
     return handler
 
 
@@ -36,12 +36,12 @@ def get_reticulum_bridge() -> ReticulumBridge | DummyReticulumBridge:
         else ReticulumBridge
     )
     bridge = bridge_type()
-    get_reticulum_router().register_route(bridge)
+    get_msg_router().register_destination(bridge)
     return bridge
 
 
 @cache
 def get_influx_connector() -> InfluxConnector:
     connector = InfluxConnector()
-    get_reticulum_router().register_route(connector)
+    get_msg_router().register_destination(connector)
     return connector
