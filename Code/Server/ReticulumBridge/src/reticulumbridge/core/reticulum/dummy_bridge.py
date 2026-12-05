@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from loguru import logger
 from reticulumbridge.core.message_router import msg_destination
+from reticulumbridge.core.reticulum import reticulum_send
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 
@@ -10,7 +11,7 @@ class DummyReticulumBridge:
     def __init__(self) -> None:
         logger.info('DummyReticulumBridge initialized')
 
-    @msg_destination('send')
+    @msg_destination(reticulum_send)
     def sendMsg(self, data: CommandData) -> None:
 
         response = ResponseData(

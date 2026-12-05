@@ -20,7 +20,7 @@ reticulum_bridge:
   reticulum:
     config_path: ./reticulum_config
     timeout_s: 5.0
-    identity_path: ./reticulum_config/
+    identity_path: ./reticulum_config/bridge_identity.key
 
 server_1:
   host: "192.168.178.10"

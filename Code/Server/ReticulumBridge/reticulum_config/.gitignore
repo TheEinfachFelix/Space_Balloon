@@ -1,0 +1,10 @@
+# Private Reticulum identities
+/bridge_identity.key
+/*.key
+
+# Generated runtime storage
+/blackhole/
+/storage/
+
+# Cached runtime data
+/cache/

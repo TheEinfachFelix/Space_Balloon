@@ -6,6 +6,7 @@ from datetime import timezone
 
 from loguru import logger
 from reticulumbridge.core.message_router import msg_destination
+from reticulumbridge.core.reticulum import reticulum_send
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 
@@ -43,7 +44,7 @@ class CommandHandler:
         try:
             # Senden an Reticulum
             from reticulumbridge.dependencies import get_msg_router
-            get_msg_router().route_message('send', command)
+            get_msg_router().route_message(reticulum_send, command)
 
             # Warten auf Antwort mit konfigurierbarem Timeout
             response = await asyncio.wait_for(future, timeout=self.timeout_s)

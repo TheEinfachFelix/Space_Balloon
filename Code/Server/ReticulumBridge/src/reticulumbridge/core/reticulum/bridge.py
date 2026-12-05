@@ -127,6 +127,8 @@ class ReticulumBridge:
             logger.warning(f'Keine Identity zu {dest_bytes.hex()} im Cache gefunden.')
             return
 
+        logger.warning('send was called3')
+
         out_dest = RNS.Destination(
             identity,
             RNS.Destination.OUT,
@@ -135,10 +137,16 @@ class ReticulumBridge:
             'command',
         )
 
+        logger.warning('send was called')
+
         wire_payload = compress(data, CommandData)
 
+        logger.warning('send was called4')
+
         packet = RNS.Packet(out_dest, wire_payload)
+        logger.warning('send was called44')
         receipt = packet.send()
+        logger.warning('send was called4444')
         if receipt is None:
             logger.error('Paket konnte nicht gesendet werden (Payload ggf. zu groß für Einzelpaket).')
 

@@ -11,6 +11,7 @@ from reticulumbridge.config import ReticulumBridgeConfig
 from reticulumbridge.config import ReticulumConfig
 from reticulumbridge.config import Settings
 from reticulumbridge.core.message_router import MsgRouter
+from reticulumbridge.core.reticulum import reticulum_send
 from reticulumbridge.services.influx.influx import InfluxConnector
 
 
@@ -68,7 +69,7 @@ def mock_reticulum_bridge():
         bridge = MagicMock()
         bridge.sendMsg = MagicMock()
         mock_get.return_value = bridge
-        router.register('send', bridge.sendMsg)
+        router.register(reticulum_send, bridge.sendMsg)
         yield bridge
 
 

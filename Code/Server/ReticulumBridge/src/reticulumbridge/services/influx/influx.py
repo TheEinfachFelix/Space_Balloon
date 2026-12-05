@@ -10,6 +10,7 @@ from influxdb_client.client.influxdb_client import InfluxDBClient
 from influxdb_client.client.write_api import SYNCHRONOUS
 from loguru import logger
 from reticulumbridge.core.message_router import msg_destination
+from reticulumbridge.core.reticulum import reticulum_send
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
 from reticulumbridge.models import TelemetryData
@@ -145,7 +146,7 @@ class InfluxConnector:
             },
         )
 
-    @msg_destination('send')
+    @msg_destination(reticulum_send)
     def write_send(self, send_data: CommandData) -> None:
         fields = send_data.model_dump(
             exclude={'node_name', 'timestamp', 'parameters', 'id'},
