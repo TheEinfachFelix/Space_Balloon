@@ -11,7 +11,7 @@ import pytest
 from influxdb_client.client.write_api import SYNCHRONOUS
 from reticulumbridge.models import CommandData
 from reticulumbridge.models import ResponseData
-from reticulumbridge.services.influx import InfluxConnector
+from reticulumbridge.services.influx.influx import InfluxConnector
 
 
 def test_influx_connector_init_uses_config(
@@ -159,7 +159,7 @@ def test_influx_connector_logs_async_write_error(
     error_callback = mock_client.write_api.call_args.kwargs['error_callback']
     error = Exception('Unauthorized')
 
-    with patch('reticulumbridge.services.influx.logger') as mock_logger:
+    with patch('reticulumbridge.services.influx.influx.logger') as mock_logger:
         error_callback('config', 'data', error)
 
     mock_logger.opt.assert_called_once_with(exception=error)

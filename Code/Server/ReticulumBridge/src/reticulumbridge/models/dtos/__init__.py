@@ -4,6 +4,7 @@ from typing import Any
 from typing import TypeVar
 
 from .base import APIResultDTO
+from .command_log import CommandLogDTO
 from .debug_log import DebugLogDTO
 from .system_signal_strength import SystemSignalStrengthDTO
 from .system_status import SystemStatusDTO
@@ -23,4 +24,5 @@ __all__ = [
     'SystemStatusDTO',
     'TelemetryDTO',
     'to_dto',
+    'CommandLogDTO',
 ]
