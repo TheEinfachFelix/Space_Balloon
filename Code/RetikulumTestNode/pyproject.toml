@@ -1,0 +1,34 @@
+[project]
+name = "retikulumtestnode"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "TheEinfachFelix", email = "The.Einfach.Felix@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "mpremote>=1.29.0",
+]
+
+[project.scripts]
+retikulumtestnode = "retikulumtestnode:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "esptool>=5.7.0",
+    "mpremote>=1.29.0",
+    "micropython-esp32-stubs", # Falls du RP2040/RP2350 nutzt: micropython-rp2-stubs
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310" # MicroPython orientiert sich grob an Python 3.4 - 3.10 Syntax
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
