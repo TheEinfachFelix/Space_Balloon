@@ -1,3 +1,6 @@
 [submodule "Code/SimESP/src/Sim800L"]
 	path = Code/SimESP/src/Sim800L
 	url = https://github.com/TheEinfachFelix/BestSIM800L
+[submodule "Code/RetikulumTestNode/micropython-reticulum"]
+	path = Code/RetikulumTestNode/micropython-reticulum
+	url = https://github.com/varna9000/micropython-reticulum

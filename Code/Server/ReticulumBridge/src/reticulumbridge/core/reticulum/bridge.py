@@ -46,7 +46,7 @@ class ReticulumBridge:
         self._announce_handler = InAnnounceHandler(self.known_nodes)
         RNS.Transport.register_announce_handler(self._announce_handler)
 
-        self._announce_scheduler = OutAnnounceScheduler(interval_sec=300.0)
+        self._announce_scheduler = OutAnnounceScheduler(interval_sec=20.0)
         self.destinations: dict[str, RNS.Destination] = {}
 
         dests = [
