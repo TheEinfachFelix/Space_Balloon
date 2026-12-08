@@ -60,6 +60,33 @@ def _load_or_create_identity(identity_path):
     return identity
 
 
+def sync_rtc_from_iso(ts_str):
+    if machine is None or not ts_str or not isinstance(ts_str, str):
+        return False
+    try:
+        # Erwartet z. B. "2026-12-08T20:28:15Z" oder "2026-12-08T20:28:15.123+00:00"
+        date_part, time_part = ts_str.strip().split('T', 1)
+        year, month, day = (int(x) for x in date_part.split('-')[:3])
+
+        for sep in ('Z', '+', '-'):
+            if sep in time_part and time_part.index(sep) > 0:
+                time_part = time_part.split(sep, 1)[0]
+                break
+        if '.' in time_part:
+            time_part = time_part.split('.', 1)[0]
+
+        h_str, m_str, s_str = time_part.split(':')[:3]
+        hour = int(h_str)
+        minute = int(m_str)
+        second = int(s_str)
+
+        rtc = machine.RTC()
+        rtc.datetime((year, month, day, 0, hour, minute, second, 0))
+        return True
+    except Exception:
+        return False
+
+
 class BridgeTargetRegistry:
     def __init__(self, app_name):
         self._app_name = app_name
@@ -284,6 +311,9 @@ class RemoteNode:
     def _on_command_packet(self, raw, packet):
         try:
             cmd = decode_payload(raw)
+            ts = cmd.get('timestamp')
+            if ts:
+                sync_rtc_from_iso(ts)
             ctype = cmd.get('command', CommandType.PING)
             cmd_id = int(cmd.get('id', 0))
             params = cmd.get('parameters')

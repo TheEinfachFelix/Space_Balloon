@@ -48,6 +48,7 @@ async def _main_async():
 
 
 def main():
+    time.sleep(2)
     _connect_wifi()
     try:
         asyncio.run(_main_async())
