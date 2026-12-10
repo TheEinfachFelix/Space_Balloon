@@ -52,11 +52,11 @@ def main() -> int:
 
     # Laufenden Code unterbrechen und Dateien kopieren
     _mpremote(root, port, 'exec', 'pass', timeout=10.0)
-    if _mpremote(root, port, 'fs', 'cp', '-r', '--force', f"{src}/.", ':', timeout=60.0) != 0:
+    if _mpremote(root, port, 'fs', 'cp', '-r', '--force', f"{src}/.", ':', timeout=600.0) != 0:
         return 1
 
     # Soft-Reset über mpremote (ohne machine.reset()-Hänger) und REPL öffnen
-    _mpremote(root, port, 'soft-reset', timeout=10.0)
+    _mpremote(root, port, 'soft-reset', timeout=None)
     time.sleep(1.5)
     return _mpremote(root, port, 'repl', timeout=None)
 

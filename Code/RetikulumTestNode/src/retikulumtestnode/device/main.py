@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import time
 
 import config
@@ -9,9 +7,11 @@ from remote_node import RemoteNode
 
 
 def _connect_wifi():
+    print('Verbinde mit WLAN...')
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
     if not wlan.isconnected():
+        print('WLAN nicht verbunden, versuche Verbindung herzustellen...')
         wlan.connect(config.WIFI_SSID, config.WIFI_PASS)
         for _ in range(30):
             if wlan.isconnected():
